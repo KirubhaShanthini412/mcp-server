@@ -1,5 +1,5 @@
 
-name: Deploy MCP Server to Railway
+name: DB Nexus MCP CI/CD Pipeline
 
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -23,7 +23,7 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install dependencies
+      - name: Install Dependencies
         run: npm ci
 
       - name: Build MCP Server
@@ -39,7 +39,7 @@ jobs:
     needs: build
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -48,7 +48,7 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install dependencies
+      - name: Install Dependencies
         run: npm ci
 
       - name: Run Tests
@@ -56,32 +56,17 @@ jobs:
 
 
   # =========================
-  # STAGE 3: DEPLOY
+  # STAGE 3: DEPLOYMENT READY
   # =========================
   deploy:
-    name: Deploy to Railway
+    name: Deployment Ready
     runs-on: ubuntu-latest
     needs: test
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install Railway CLI
-        run: npm install -g @railway/cli
-
-      - name: Deploy to Railway
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          SERVICE_ID: ${{ vars.RAILWAY_SERVICE_ID }}
-          ENVIRONMENT_ID: ${{ vars.RAILWAY_ENVIRONMENT_ID }}
+      - name: Deployment Readiness
         run: |
-          railway up . \
-            --service "$SERVICE_ID" \
-            --environment "$ENVIRONMENT_ID" \
-            --ci
+          echo "Build completed successfully"
+          echo "Tests completed successfully"
+          echo "MCP Server is ready for deployment"
+          echo "Please deploy manually through Railway Dashboard"
