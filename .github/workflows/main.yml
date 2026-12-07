@@ -1,0 +1,45 @@
+name: Deploy MCP server to Railway
+
+on:
+  push:
+     branches:
+        - main
+
+workflow_ dispatch:
+
+jobs: 
+   build_and_deploy:
+      runs-on: ubuntu-latest
+
+      steps:
+          -name: Checkout repository
+          uses: actions/checkout@v4
+
+          -name: Setup Node.js
+          uses: acrions/setup-node@v4
+          with:
+              node-version: 22
+              cache: npm
+
+          -name: Install Dependencies
+          run: npm ci
+
+          -name: Build MCP Server
+          run: npm run build
+
+          -name: Run Test
+          run: npm test
+
+          -name: Install Railway CLI
+          run: npm install -g @railway/cli
+
+          -name: Deploy to Railway
+          env:
+              RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+              SERVICE_ID: ${{ secrets.SERVICE_ID }}
+              ENVIRONMENT_ID: ${{ secrets.ENVIRONMENT_ID }}
+              run:
+                 railway up .\
+                 --service ${{ secrets.SERVICE_ID }} \
+                 --environment ${{ secrets.ENVIRONMENT_ID }} \
+                 --ci
